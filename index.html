@@ -98,7 +98,7 @@ label.f>input,label.f>select,label.f>textarea{margin-top:4px;color:var(--ink);fo
 .lacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
 .qwrap{max-width:900px;margin:0 auto}
 .qsec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.qhead h3{margin:0;font:700 24px/1.1 "Barlow Condensed",sans-serif}.qsub{font:700 22px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px}.qhead h3{flex:1}.qdel{width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--mute);display:grid;place-items:center;padding:0;flex:none}.qdel svg{width:18px;height:18px}.qdel:hover,.qdel:focus-visible{color:var(--accent);border-color:var(--accent)}.qhead h3{margin:0;font:700 24px/1.1 "Barlow Condensed",sans-serif}.qsub{font:700 22px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .meas{margin:8px 0;padding-left:18px;color:var(--ink);font-size:15px}
 .qt{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}.qt th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:4px}.qt td{padding:4px;vertical-align:middle}.qt td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
 .qt td:nth-child(2),.qt td:nth-child(3){width:90px}.qt td:nth-child(4){width:120px}.qt input{min-height:42px;padding:6px 8px}
@@ -700,6 +700,7 @@ const PRESETS={
  other:[['Custom item','each',0]]};
 const SECS=Object.keys(JT);
 const itemPrice=(name,d)=>Number.isFinite(RATES.items[name])?RATES.items[name]:d;
+function planSecs(t){const set=new Set();if(t.rooms&&(t.rs.some(r=>!r.wet)||!t.rs.length))set.add('paint');if(t.WR.length)set.add('bath');if(t.F.n)set.add('fence');if(t.RT.n)set.add('retain');if(t.SB.n)set.add('slab');if(t.DK.n)set.add('deck');if(t.RF.n)set.add('roof');return set}
 function sectionsOf(t){const pl=job.plan,set=new Set(job.types);
  if(t.rooms&&t.rs.some(r=>!r.wet))set.add('paint');if(t.rooms&&!t.rs.length)set.add('paint');if(t.WR.length)set.add('bath');if(t.F.n)set.add('fence');if(t.RT.n)set.add('retain');if(t.SB.n)set.add('slab');if(t.DK.n)set.add('deck');if(t.RF.n)set.add('roof');
  for(const x of job.extras)set.add(x.sec);return SECS.filter(k=>set.has(k))}
@@ -715,7 +716,7 @@ function measuredLines(k,t){const m=[];
  return m}
 function renderQuote(){const Q=$('#quote');if(!Q)return;const t=totals(),secs=sectionsOf(t);let grand=0;
  const body=secs.map(k=>{const ex=job.extras.filter(x=>x.sec===k),exSum=ex.reduce((a,x)=>a+x.qty*x.price,0),meas=k==='fence'?t.F.est:0,sub=exSum+meas;grand+=sub;const ml=measuredLines(k,t);
-  return `<section class="qsec"><div class="qhead"><h3>${JT[k]}</h3><span class="qsub">${money(sub)}</span></div>
+  return `<section class="qsec"><div class="qhead"><h3>${JT[k]}</h3><span class="qsub">${money(sub)}</span><button class="qdel" data-delsec="${k}" aria-label="Remove ${JT[k]} from this quote">${IC.x}</button></div>
   ${ml.length?`<ul class="meas">${ml.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="note">Nothing measured on the plan for this yet.</p>'}
   ${k!=='fence'&&ml.length?'<p class="note">Measured quantities get prices when this trade’s rates are added. Fencing is priced already.</p>':''}
   ${ex.length?`<table class="qt stack"><thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>Price ($)</th><th>Total</th><th></th></tr></thead><tbody>${ex.map(x=>`<tr data-x="${esc(x.id)}"><td data-l="Item"><input data-f="name" value="${esc(x.name)}" aria-label="Item"></td><td data-l="Qty"><input data-f="qty" type="number" inputmode="decimal" step="any" value="${x.qty}" aria-label="Quantity"></td><td data-l="Unit"><input data-f="unit" value="${esc(x.unit)}" aria-label="Unit"></td><td data-l="Price ($)"><input data-f="price" type="number" inputmode="decimal" step="any" value="${x.price}" aria-label="Price"></td><td data-l="Total" class="num">${money(x.qty*x.price)}</td><td><button class="cardx" style="position:static" data-delx="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">${IC.x}</button></td></tr>`).join('')}</tbody></table>`:''}
@@ -734,6 +735,9 @@ function bindQuote(){const Q=$('#quote');
   job.updated=Date.now();saveSoon();renderQuote()});
  Q.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.delx){job.extras=job.extras.filter(x=>x.id!==b.dataset.delx);job.updated=Date.now();saveSoon();return renderQuote()}
+  if(b.dataset.delsec){const k=b.dataset.delsec;if(planSecs(totals()).has(k))return toast(`${JT[k]} comes from what's drawn on the plan. Delete it on the Plan tab to remove it.`);
+   const n=job.extras.filter(x=>x.sec===k).length,go=()=>{job.types=job.types.filter(x=>x!==k);job.extras=job.extras.filter(x=>x.sec!==k);job.updated=Date.now();saveSoon();renderQuote()};
+   if(!n)return go();return confirmBox(`Remove ${JT[k]}?`,'Remove',`This also removes its ${n} extra item${n>1?'s':''}.`).then(v=>{if(v)go()})}
   if(b.dataset.addtype){job.types.push(b.dataset.addtype);job.updated=Date.now();saveSoon();renderQuote()}})}
 
 /* ---------- details ---------- */
