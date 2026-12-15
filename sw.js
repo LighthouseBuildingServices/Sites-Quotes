@@ -1,5 +1,5 @@
 // Site Quotes offline cache: the app shell is kept on the iPad so it opens with no internet.
-const CACHE='site-quotes-v12';
+const CACHE='site-quotes-v13';
 const SHELL=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -10,6 +10,12 @@ self.addEventListener('fetch',e=>{
   if(u.origin!==location.origin&&!font)return;
   e.respondWith(caches.open(CACHE).then(async c=>{
     const hit=await c.match(r,{ignoreSearch:u.origin===location.origin});
+    // The app page itself: get the newest version when online (so updates show on the next open), fall back to the saved copy offline.
+    if(r.mode==='navigate'||u.pathname.endsWith('/index.html')){
+      // Weak site signal: wait at most 4 seconds, then open the saved copy.
+      try{const res=await Promise.race([fetch(r,{cache:'no-store'}),new Promise((_,no)=>setTimeout(no,4000))]);if(res&&res.ok){c.put(r,res.clone());return res}}catch(_){}
+      return hit||(await c.match('index.html'))||(await c.match('./'))||Response.error();
+    }
     const net=fetch(r).then(res=>{if(res&&(res.ok||res.type==='opaque'))c.put(r,res.clone());return res}).catch(()=>hit);
     return hit||net;
   }));
