@@ -628,7 +628,7 @@ function renderPanel(){const sd=$('#side');if(!sd||!job)return;const pl=job.plan
   <div class="row2"><label class="f">Walls around shower<select id="wp_walls">${[0,1,2,3].map(v=>`<option value="${v}" ${W.walls===v?'selected':''}>${v===0?'No shower':v===2?'2 (corner)':v===3?'3 (recess)':'1'}</option>`).join('')}</select></label><label class="f">Shower wall height (mm)<input id="wp_h" type="number" inputmode="numeric" step="10" value="${W.h}"></label></div>
   <label class="f">Upturn height at walls (mm)<input id="wp_up" type="number" inputmode="numeric" step="5" value="${W.up}"></label>
   <p class="note">Wet-area rooms are rooms whose walls are all set to Wet area. The shower counts in the first one. Window deductions use each window's sill height. Check heights against AS 3740 and your waterproofer.</p>`}
- if(SB.n)h+=`<h4>Slabs</h4><table class="tot">${row('Slab area',num(SB.area/1e6,2)+' m²')}${row('Concrete',num(SB.vol,2)+' m³')}${row('Order with 5% waste',num(SB.order,1)+' m³')}${row('Edge formwork',num(SB.edge,1)+' lm')}</table>`;
+ if(SB.n)h+=`<h4>Slabs</h4><table class="tot">${row('Slab area',num(SB.area,2)+' m²')}${row('Concrete',num(SB.vol,2)+' m³')}${row('Order with 5% waste',num(SB.order,1)+' m³')}${row('Edge formwork',num(SB.edge,1)+' lm')}</table>`;
  if(t.RF.n)h+=`<h4>Insulated roofing</h4><table class="tot">${row('Roof area (on the slope)',num(t.RF.area,2)+' m²')}${row('Panels',t.RF.panels)}${row('Barge flashing',num(t.RF.barge,1)+' lm')}${row('Gutter or eave',num(t.RF.eave,1)+' lm')}</table>`;
  if(t.DK.n)h+=`<h4>Decks</h4><table class="tot">${row('Deck area',num(t.DK.area,2)+' m²')}${row('Decking boards',num(t.DK.boards,0)+' lm')}${row('Joists',t.DK.joists)}${row('Bearers',t.DK.bearers)}${row('Stumps or posts',t.DK.stumps)}</table>`;
  if(!t.rooms&&!F.n&&!RT.n&&!SB.n&&!t.RF.n&&!t.DK.n)h+='<p class="note">Draw rooms, fences, retaining walls, slabs, roofs or decks and their measurements show here.</p>';
@@ -742,7 +742,7 @@ function measuredLines(k,t){const m=[];
  if(k==='bath')t.WR.forEach((r,i)=>m.push(`${t.WR.length>1?`Room ${i+1}: `:''}floor tiles ${num(r.fl,2)} m², wall tiles ${num(r.wall,1)} m², waterproofing ${num(r.wp,2)} m²`));
  if(k==='fence')for(const[ft,B]of Object.entries(t.F.by))m.push(`${FT[ft].n} ${num(B.lm,1)} m${B.single?`, ${B.single} gate${B.single>1?'s':''}`:''}${B.double?`, ${B.double} double gate${B.double>1?'s':''}`:''}: ${money(B.cost)}`);
  if(k==='retain'&&t.RT.n)m.push(`${num(t.RT.len/1000,2)} m long, ${num(t.RT.area/1e6,1)} m² face, ${t.RT.sleepers} sleepers, ${t.RT.posts} posts`);
- if(k==='slab'&&t.SB.n)m.push(`${num(t.SB.area/1e6,2)} m², order ${num(t.SB.order,1)} m³, edge formwork ${num(t.SB.edge,1)} lm`);
+ if(k==='slab'&&t.SB.n)m.push(`${num(t.SB.area,2)} m², order ${num(t.SB.order,1)} m³, edge formwork ${num(t.SB.edge,1)} lm`);
  if(k==='deck'&&t.DK.n)m.push(`${num(t.DK.area,2)} m², boards ${num(t.DK.boards,0)} lm, ${t.DK.joists} joists, ${t.DK.bearers} bearers, ${t.DK.stumps} stumps`);
  if(k==='roof'&&t.RF.n)m.push(`${num(t.RF.area,2)} m² on the slope, ${t.RF.panels} panels, barge ${num(t.RF.barge,1)} lm, gutter ${num(t.RF.eave,1)} lm`);
  return m}
