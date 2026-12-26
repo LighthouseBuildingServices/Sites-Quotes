@@ -135,7 +135,7 @@ label.f>input,label.f>select,label.f>textarea{margin-top:4px;color:var(--ink);fo
 .details{flex:1;overflow-y:auto;padding:22px max(4vw,16px) 40px}
 .details form{max-width:640px;margin:0 auto}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:30;padding:16px}
-.box{background:var(--panel);border-radius:16px;padding:22px;width:min(480px,100%);max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.box{background:var(--panel);border-radius:16px;padding:22px;width:min(480px,100%);max-height:90vh;max-height:90dvh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .box.wide{width:min(760px,100%)}
 .pgrp h4{margin:18px 0 6px;font:700 20px/1.2 "Barlow Condensed",sans-serif}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) 120px 76px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -151,6 +151,39 @@ label.f>input,label.f>select,label.f>textarea{margin-top:4px;color:var(--ink);fo
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:600px){.hhead h1{font-size:38px}.tabs button{padding:0 12px}}
+.sheetbar{display:none}
+.hint{transition:opacity .4s}.hint.off{opacity:0}
+/* phone, upright: the plan gets the screen; measurements sit in a bar at the bottom that opens when tapped */
+@media(max-width:600px){
+.hhead h1{flex:1 1 100%}.hhead .btn{flex:1 1 auto;padding:0 12px}
+.home{padding-bottom:calc(env(safe-area-inset-bottom) + 32px)}
+.jhead{gap:8px}.tabs{flex:1 1 100%}.tabs button{flex:1 1 auto;padding:0 6px;white-space:nowrap}
+.planbody{display:flex;flex-direction:column}.stage{flex:1 1 0;min-height:0}
+.sheetbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;width:100%;min-height:calc(50px + env(safe-area-inset-bottom));padding:0 16px env(safe-area-inset-bottom);border:0;border-top:1px solid var(--line);background:var(--panel);font:700 20px/1.1 "Barlow Condensed",sans-serif;text-align:left}
+.sheetbar span{font:600 14px Barlow,sans-serif;color:var(--mute)}
+.sheetbar[aria-expanded=true]{min-height:50px;padding-bottom:0}
+.sheetbar:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.side{display:none;border-top:0;max-height:42dvh;padding-top:4px;padding-bottom:calc(env(safe-area-inset-bottom) + 20px)}.side.open{display:block}.side>h3{display:none}
+.hint{font-size:13px;padding:5px 10px}
+.tool[data-act=undo]{position:sticky;right:0;background:var(--panel);box-shadow:-6px 0 8px -6px rgba(0,0,0,.25);z-index:1}.tool[data-act=undo]:disabled{opacity:1;color:var(--mute)}.tools{padding-right:0}
+.pgrid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
+.details{padding:16px 12px calc(env(safe-area-inset-bottom) + 32px)}.qsec{padding:14px 12px}
+.qhrs input,.qmgrow input{width:76px}.qhrs label{flex:1}.qhrs strong{flex:none}
+.tools{padding-left:6px;gap:2px}.tool{min-width:54px;padding:0 4px}.seg{margin-left:2px}.seg button{padding:0 8px;font-size:13px}
+.modal{padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}.box{padding:18px 16px;max-height:100%}
+.prow{grid-template-columns:minmax(0,1fr) 84px 68px;gap:6px}.prow .btn.sm{padding:0 6px}.pnew{grid-template-columns:minmax(0,1fr) 84px}.pnew .pn{grid-column:1/-1}
+#vcap{flex:1 1 100%;order:-2}#vroom{flex:1 1 100%!important;order:-1}.vbot .btn{flex:1}
+}
+/* phone on its side: measurements stay beside the plan, bars get slimmer */
+@media(max-height:500px) and (orientation:landscape){
+.jhead{padding-top:calc(env(safe-area-inset-top) + 4px);padding-bottom:4px;flex-wrap:nowrap}.jhead h2{font-size:21px;flex:1 1 60px}.jhead .btn,.tabs button{min-height:40px}.tabs button{padding:0 12px}
+.tools{padding-top:2px;padding-bottom:2px}.tool{min-height:46px}.tool svg{width:20px;height:20px}
+.planbody{display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:minmax(0,1fr)}
+.side{display:block;max-height:none;border-top:0;border-left:1px solid var(--line);padding-top:12px}.side>h3{display:block}.sheetbar{display:none}
+.hint{font-size:13px;padding:5px 10px}.walk{bottom:12px}.walk .btn{min-height:48px}
+.modal{padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}.box{max-height:100%}
+.ledit{max-height:calc(100% - 16px);overflow-y:auto}
+}
 </style>
 </head>
 <body>
@@ -171,6 +204,8 @@ const fmtTime=ts=>{const d=new Date(ts);return `${d.getDate()} ${MON[d.getMonth(
 const num=(v,d=1)=>Number(v).toLocaleString('en-AU',{minimumFractionDigits:d,maximumFractionDigits:d});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2800)};
+/* iPhone: no Pencil, so a finger draws from the start */
+const PHONE=Math.min(screen.width,screen.height)<600,DEV=PHONE?'iPhone':'iPad',DEV2=PHONE?'iPad':'iPhone';
 const IC={
 sel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3l14 8-6.5 1.5L9.5 19z"/></svg>',
 wall:'<svg viewBox="0 0 24 24"><rect x="2" y="10" width="20" height="4.5" fill="currentColor"/></svg>',
@@ -312,12 +347,12 @@ function miniPlan(plan){const b=bounds(plan);if(!b)return '<span class="note">No
 async function loadCounts(){const r=await Promise.all(jobs.map(j=>dbCount(j.id).catch(()=>0)));counts={};jobs.forEach((j,i)=>counts[j.id]=r[i])}
 async function renderHome(){await loadCounts();const H=$('#home');
  H.innerHTML=`<header class="hhead"><h1>Quotes<small id="jc"></small></h1><button class="btn" id="rt">Rates</button><button class="btn" id="bk">Backup</button><button class="btn pri" id="nj">${IC.plus}New quote</button></header>
- ${DB.ok?'':'<div class="banner">This is a preview, so jobs here are lost when you close it. Install the app on your iPad to keep your work.</div>'}
+ ${DB.ok?'':'<div class="banner">This is a preview, so jobs here are lost when you close it. Install the app on your ${DEV} to keep your work.</div>'}
  <div class="bar"><input id="q" type="search" placeholder="Search client, address or notes" aria-label="Search quotes" value="${esc(search)}"><div class="chips">${['all',...STATUS].map(s=>`<button class="chip" data-f="${s}" aria-pressed="${filter===s}">${s==='all'?'All':SL[s]}</button>`).join('')}</div></div><div id="cardwrap"></div>`;
  renderCards()}
 function renderCards(){const q=search.trim().toLowerCase();
  const list=jobs.filter(j=>(filter==='all'||j.status===filter)&&(!q||(j.client+' '+j.address+' '+j.notes+' '+j.types.map(t=>JT[t]).join(' ')).toLowerCase().includes(q))).sort((a,b)=>b.updated-a.updated);
- $('#jc').textContent=`${jobs.length} job${jobs.length===1?'':'s'} on this iPad`;
+ $('#jc').textContent=`${jobs.length} job${jobs.length===1?'':'s'} on this ${DEV}`;
  $('#cardwrap').innerHTML=list.length?`<div class="cards">${list.map(j=>`<div class="cardw"><button class="card" data-id="${esc(j.id)}"><div class="mini">${miniPlan(j.plan)}</div><div class="info"><h3>${esc(j.client||'Untitled quote')}</h3><p>${esc(j.address||'No site address yet')}</p>${j.types.length?`<p class="ty">${j.types.map(t=>JT[t]).join(' · ')}</p>`:''}<div class="meta"><span class="pill ${j.status}">${SL[j.status]}</span><span>${counts[j.id]||0} photo${counts[j.id]===1?'':'s'} · ${fmtDate(j.date)}</span></div></div></button><button class="cardx" data-del="${esc(j.id)}" aria-label="Delete quote for ${esc(j.client||'Untitled quote')}">${IC.x}</button></div>`).join('')}</div>`
   :`<div class="empty">${jobs.length?'No quotes match that search.':'No quotes yet. Tap New quote to start a folder for a job.'}</div>`}
 $('#home').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -326,7 +361,7 @@ $('#home').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(b.dataset.del)return deleteJob(b.dataset.del);
  if(b.dataset.id)openJob(b.dataset.id)});
 async function deleteJob(id){const j=jobs.find(x=>x.id===id);if(!j)return;const n=counts[id]||0;
- if(!await confirmBox(`Delete the quote for ${j.client||'Untitled quote'}?`,'Delete quote',`Its plan${n?` and ${n} photo${n===1?'':'s'}`:''} will be removed from this iPad. This can't be undone.`))return false;
+ if(!await confirmBox(`Delete the quote for ${j.client||'Untitled quote'}?`,'Delete quote',`Its plan${n?` and ${n} photo${n===1?'':'s'}`:''} will be removed from this ${DEV}. This can't be undone.`))return false;
  for(const p of await dbJobPhotos(id).catch(()=>[]))await dbDel('photos',p.id);await dbDel('jobs',id);jobs=jobs.filter(x=>x.id!==id);
  if(job&&job.id===id){job=null;clearTimeout(saveT);await goHome()}else renderCards();toast('Quote deleted');return true}
 $('#home').addEventListener('input',e=>{if(e.target.id==='q'){search=e.target.value;renderCards()}});
@@ -344,15 +379,15 @@ function newJob(){modal(`<h3>New quote</h3><form id="nf"><label class="f">Client
   await dbPut('jobs',j);jobs.push(j);closeModal();openJob(j.id)})})}
 
 /* ---------- job view ---------- */
-const P={view:{x:0,y:0,s:.1},tool:'wall',wt:'stud',at:'slab',ft:'colorbond',sel:null,temp:null,undo:[],redo:[],finger:false,ptrs:new Map(),gest:null,act:null,snapAt:null,room:''};
+const P={view:{x:0,y:0,s:.1},tool:'wall',wt:'stud',at:'slab',ft:'colorbond',sel:null,temp:null,undo:[],redo:[],finger:PHONE,sheet:'',ptrs:new Map(),gest:null,act:null,snapAt:null,room:''};
 let URLS=[];const url=b=>{const u=URL.createObjectURL(b);URLS.push(u);return u};const revokeAll=()=>{URLS.forEach(u=>URL.revokeObjectURL(u));URLS=[]};
 let saveT=null;const saveSoon=()=>{clearTimeout(saveT);saveT=setTimeout(flush,400)};
-function flush(){clearTimeout(saveT);saveT=null;if(job)dbPut('jobs',job).catch(()=>toast('Could not save. Check iPad storage.'))}
+function flush(){clearTimeout(saveT);saveT=null;if(job)dbPut('jobs',job).catch(()=>toast(`Could not save. Check ${DEV} storage.`))}
 const jobTitle=()=>job.client||'Untitled quote';
-async function openJob(id){job=jobs.find(j=>j.id===id);if(!job)return;Object.assign(P,{sel:null,temp:null,undo:[],redo:[],act:null,gest:null,room:''});V3.on=false;V3.mode='orbit';V3.move=0;P.ptrs.clear();tab='plan';
+async function openJob(id){job=jobs.find(j=>j.id===id);if(!job)return;Object.assign(P,{sel:null,temp:null,undo:[],redo:[],act:null,gest:null,room:'',sheet:'',back:null});V3.on=false;V3.mode='orbit';V3.move=0;P.ptrs.clear();tab='plan';
  $('#home').hidden=true;const J=$('#job');J.hidden=false;
  J.innerHTML=`<header class="jhead"><button class="btn" id="back">${IC.back}Quotes</button><h2 id="jt"></h2><div class="tabs" role="tablist">${[['plan','Plan'],['photos','Photos'],['quote','Quote'],['details','Details']].map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${n}<span id="cnt-${k}"></span></button>`).join('')}</div></header>
- <section class="pane" id="p-plan"><div class="tools" id="tools" role="toolbar" aria-label="Plan tools"></div><div class="planbody"><div class="stage" id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Floor plan"><g id="world"></g></svg><canvas id="cv3" hidden aria-label="3D view of the plan"></canvas><div class="walk" id="walk" hidden><button class="btn" data-mv="1">Forward</button><button class="btn" data-mv="-1">Back</button></div><div class="hint" id="hint"></div></div><aside class="side" id="side"></aside></div></section>
+ <section class="pane" id="p-plan"><div class="tools" id="tools" role="toolbar" aria-label="Plan tools"></div><div class="planbody"><div class="stage" id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Floor plan"><g id="world"></g></svg><canvas id="cv3" hidden aria-label="3D view of the plan"></canvas><div class="walk" id="walk" hidden><button class="btn" data-mv="1">Forward</button><button class="btn" data-mv="-1">Back</button></div><div class="hint" id="hint"></div></div><button class="sheetbar" id="sheetbar" aria-controls="side"></button><aside class="side" id="side"></aside></div></section>
  <section class="pane" id="p-photos" hidden></section>
  <section class="pane" id="p-quote" hidden><div class="details" id="quote"></div></section>
  <section class="pane" id="p-details" hidden><div class="details" id="details"></div></section>`;
@@ -365,9 +400,10 @@ async function goHome(){flush();revokeAll();job=null;$('#job').hidden=true;$('#j
 
 function bindJob(){
  $('#back').onclick=goHome;
+ $('#sheetbar').onclick=()=>{P.sheet=P.sheet?'':P.sel?'sel':'all';sheet();draw();showSel()};
  document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)};
  $('#tools').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-  if(b.dataset.tool){P.tool=b.dataset.tool;if(P.tool!=='select'&&P.tool!=='door'&&P.tool!=='window')P.sel=null;renderTools();renderPanel();draw();return}
+  if(b.dataset.tool){P.tool=b.dataset.tool;if(P.tool!=='select'&&P.tool!=='door'&&P.tool!=='window')P.sel=null;renderTools();toolInView();renderPanel();draw();return}
   if(b.dataset.wt){P.wt=b.dataset.wt;renderTools();return}
   if(b.dataset.at){P.at=b.dataset.at;renderTools();return}
   if(b.dataset.ft){P.ft=b.dataset.ft;renderTools();return}
@@ -389,11 +425,15 @@ function bindJob(){
 const TOOLS=[['select','Select'],['wall','Wall'],['door','Door'],['window','Window'],['fence','Fence'],['retain','Retaining'],['slab','Area'],['pen','Notes'],['erase','Erase']];
 const HINTS={select:'Tap a wall, door or window to change it. Drag a red dot to move a corner.',wall:'Draw each wall with the Pencil. Ends snap together, and walls snap to straight and square.',door:'Tap on a wall to put a door there, or on a fence to put a gate there.',fence:'Draw each fence run with the Pencil. Posts show at the set spacing. Tap Select, then a run, to set height and post spacing.',retain:'Draw each retaining wall run. Tap Select, then the run, to set its height.',slab:'Pick slab, roof or deck, then drag a rectangle with the Pencil.',window:'Tap on a wall to put a window there.',pen:'Write notes or sketch freehand on the plan.',erase:'Tap or scrub over anything to remove it.'};
 function renderTools(){if(V3.on){$('#tools').innerHTML=`<button class="tool" data-act="3d" aria-pressed="true">${IC.cube}2D plan</button><span class="sep"></span><button class="tool" data-act="orbit" aria-pressed="${V3.mode==='orbit'}">${IC.orbit}Turn</button><button class="tool" data-act="walkm" aria-pressed="${V3.mode==='walk'}">${IC.walkI}Walk</button><button class="tool" data-act="reset3d">${IC.fit}Reset view</button><button class="tool" data-act="snap3d">${IC.pic}Save picture</button>`;
-  $('#hint').textContent=V3.mode==='walk'?'Drag to look around. Hold Forward or Back to walk. Walls you walk into are see-through for now.':'Drag to turn the model. Pinch or scroll to zoom. Roofs are left off so you can see inside.';return}
+  setHint(V3.mode==='walk'?'Drag to look around. Hold Forward or Back to walk. Walls you walk into are see-through for now.':'Drag to turn the model. Pinch or scroll to zoom. Roofs are left off so you can see inside.');return}
  $('#tools').innerHTML=TOOLS.map(([k,n])=>`<button class="tool" data-tool="${k}" aria-pressed="${P.tool===k}">${IC[k==='select'?'sel':k]||IC.wall}${n}</button>`).join('')+
  (P.tool==='fence'?`<div class="seg" role="group" aria-label="Fence type">${Object.entries(FT).map(([k,v])=>`<button data-ft="${k}" style="--c:${v.c}" aria-pressed="${P.ft===k}">${v.n}</button>`).join('')}</div>`:'')+(P.tool==='slab'?`<div class="seg" role="group" aria-label="Area type">${Object.entries(AT).map(([k,v])=>`<button data-at="${k}" style="--c:var(--accent)" aria-pressed="${P.at===k}">${v.n}</button>`).join('')}</div>`:'')+(P.tool==='wall'?`<div class="seg" role="group" aria-label="Wall type">${Object.entries(WT).filter(([,v])=>v.k==='room').map(([k,v])=>`<button data-wt="${k}" style="--c:${v.c}" aria-pressed="${P.wt===k}">${v.n}</button>`).join('')}</div>`:'')+
  `<span class="sep"></span><button class="tool" data-act="undo" ${P.undo.length?'':'disabled'}>${IC.undo}Undo</button><button class="tool" data-act="redo" ${P.redo.length?'':'disabled'}>${IC.redo}Redo</button><button class="tool" data-act="fit">${IC.fit}Fit</button><button class="tool" data-act="3d">${IC.cube}3D</button><button class="tool" data-act="finger" aria-pressed="${P.finger}">${IC.hand}${P.finger?'Finger draws':'Finger moves'}</button><button class="tool" data-act="snap">${IC.pic}Save picture</button>`;
- $('#hint').textContent=HINTS[P.tool]+' Tap any measurement to change it.'+(P.finger?' Two fingers move and zoom.':' One finger moves the plan, two fingers zoom.')}
+ toolSeg();const ht=P.finger?HINTS[P.tool].replace('the Pencil',PHONE?'your finger':'the Pencil or a finger'):HINTS[P.tool];
+ setHint(ht+(PHONE?'':' Tap any measurement to change it.')+(P.finger?' Two fingers move and zoom.':' One finger moves the plan, two fingers zoom.'))}
+const toolSeg=()=>{if(!PHONE)return;const T=$('#tools'),on=T.querySelector('[data-tool][aria-pressed=true]'),sg=T.querySelector('.seg');if(on&&sg)on.after(sg)};/* phone: the type buttons sit next to their tool, not off the end of the bar */
+const toolInView=()=>{const T=$('#tools'),on=T.querySelector('[data-tool][aria-pressed=true]');if(PHONE&&on)T.scrollLeft=on.offsetLeft-T.offsetLeft-70};
+let hintT=null;function setHint(t){const h=$('#hint');if(h.textContent===t)return;h.textContent=t;h.classList.remove('off');clearTimeout(hintT);if(PHONE)hintT=setTimeout(()=>h.classList.add('off'),6000)}
 const tol=()=>14/P.view.s;
 const wallById=id=>job.plan.walls.find(w=>w.id===id);
 const toW=e=>{const r=$('#svg').getBoundingClientRect();return{x:(e.clientX-r.left)/P.view.s+P.view.x,y:(e.clientY-r.top)/P.view.s+P.view.y}};
@@ -416,7 +456,7 @@ function undo(){if(!P.undo.length)return;P.redo.push(JSON.stringify(job.plan));j
 function redo(){if(!P.redo.length)return;P.undo.push(JSON.stringify(job.plan));job.plan=JSON.parse(P.redo.pop());fixSel();changed()}
 function changed(){job.updated=Date.now();saveSoon();draw();renderPanel();renderTools()}
 function fit(){const st=$('#stage');if(!st)return;const W=st.clientWidth||800,H=st.clientHeight||600,b=bounds(job.plan);
- if(!b){P.view={s:.1,x:-W*.15/.1,y:-H*.15/.1};return}
+ if(!b){const s=W<600?.06:.1;P.view={s,x:-W*.15/s,y:-H*.15/s};return}
  const s=clamp(Math.min(W/(b.x1-b.x0+1800),H/(b.y1-b.y0+1800)),.012,1);P.view={s,x:(b.x0+b.x1)/2-W/2/s,y:(b.y0+b.y1)/2-H/2/s}}
 function draw(){if(!job||tab!=='plan'||!$('#world'))return;if(V3.on){V3.faces=build3d();return render3d()}const{x,y,s}=P.view,st=$('#stage'),M=1000*s,m=100*s,minor=m>=7;
  st.style.backgroundImage='linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px)'+(minor?',linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px)':'');
@@ -442,7 +482,8 @@ function openLabelEdit(lb){closeLabelEdit();const pl=job.plan;let fields,title;
  const st=$('#stage'),E=document.createElement('form');E.className='ledit';E.id='ledit';E.setAttribute('aria-label','Change '+title.toLowerCase()+' size');
  E.innerHTML=`<strong>${title}</strong>${fields.map(([k,n,v])=>`<label>${n}<input name="${k}" type="number" inputmode="numeric" step="any" value="${v}"></label>`).join('')}<div class="lacts"><button type="button" class="btn" data-x>Cancel</button><button class="btn pri">OK</button></div>`;
  st.append(E);const W=st.clientWidth,H=st.clientHeight,ew=E.offsetWidth,eh=E.offsetHeight,sx=(lb.x-P.view.x)*P.view.s,sy=(lb.y-P.view.y)*P.view.s;
- E.style.left=clamp(sx-ew/2,8,Math.max(8,W-ew-8))+'px';E.style.top=(sy+26+eh<H-8?sy+26:clamp(sy-eh-26,8,Math.max(8,H-eh-8)))+'px';
+ if(PHONE){E.style.left=Math.max(8,(W-ew)/2)+'px';E.style.top='8px'}/* clear of the keyboard */
+ else{E.style.left=clamp(sx-ew/2,8,Math.max(8,W-ew-8))+'px';E.style.top=(sy+26+eh<H-8?sy+26:clamp(sy-eh-26,8,Math.max(8,H-eh-8)))+'px'}
  E.addEventListener('pointerdown',ev=>ev.stopPropagation());E.onkeydown=ev=>{if(ev.key==='Escape')closeLabelEdit()};
  E.querySelector('[data-x]').onclick=closeLabelEdit;E.onsubmit=ev=>{ev.preventDefault();applyLabel(lb,new FormData(E))};
  const inp=E.querySelector(`[name=${lb.f}]`)||E.querySelector('input');inp.focus();inp.select()}
@@ -484,7 +525,7 @@ function tDown(e){const p=toW(e),pl=job.plan,A=P.act={id:e.pointerId,touch:e.poi
   if(sw)for(const k of[1,2])if(Math.hypot(sw['x'+k]-p.x,sw['y'+k]-p.y)<tol()*1.4){const ox=sw['x'+k],oy=sw['y'+k],refs=[];
    for(const w of pl.walls)for(const kk of[1,2])if(Math.abs(w['x'+kk]-ox)<1&&Math.abs(w['y'+kk]-oy)<1)refs.push([w,kk]);
    A.drag={kind:'end',refs,skip:new Set(refs.map(([w,kk])=>w.id+':'+kk))};draw();return}
-  const h=hit(p);P.sel=h;if(h&&h.kind==='open')A.drag={kind:'open'};else if(h&&h.kind==='slab'){const b=pl.slabs.find(x=>x.id===h.id);A.drag={kind:'slab',dx:p.x-b.x,dy:p.y-b.y}}else if(!h&&!A.touch)A.pan={v:{...P.view},c:{x:e.clientX,y:e.clientY}};renderPanel()}
+  const h=hit(p);P.sel=h;if(h&&h.kind==='open')A.drag={kind:'open'};else if(h&&h.kind==='slab'){const b=pl.slabs.find(x=>x.id===h.id);A.drag={kind:'slab',dx:p.x-b.x,dy:p.y-b.y}}else if(!h)A.pan={v:{...P.view},c:{x:e.clientX,y:e.clientY}};renderPanel()}
  else if(P.tool==='erase')eraseAt(p,A);
  draw()}
 function tMove(e){const A=P.act,p=toW(e),pl=job.plan;
@@ -505,7 +546,7 @@ function tUp(e,cancel){const A=P.act,t=P.temp,pl=job.plan;P.act=null;P.temp=null
  else if(P.tool==='pen'){if(t.pts.length>1){pushUndo();pl.strokes.push({id:uid(),pts:t.pts});changed()}else draw()}
  else if(P.tool==='door'||P.tool==='window'){const p=toW(e),w=hitWall(p);if(!w){toast(`Tap on a wall to place the ${P.tool}`);return}
   const k=kindOf(w);if(k==='retain'||(k==='fence'&&P.tool==='window')){toast(k==='fence'?'Use the Door tool to add a gate to a fence':'Doors and windows go on building walls');return}addOpening(w,P.tool,segDist(p,w).t*L(w))}
- else if(A.undone)changed();else{renderPanel();draw()}}
+ else if(A.undone)changed();else{if(P.tool==='select'&&P.sel)P.sheet='sel';renderPanel();draw();showSel()}}
 function eraseAt(p,A){const h=hit(p);if(!h)return;if(!A.undone){pushUndo();A.undone=true}const pl=job.plan;
  if(h.kind==='wall'){pl.walls=pl.walls.filter(w=>w.id!==h.id);pl.openings=pl.openings.filter(o=>o.wallId!==h.id)}
  else if(h.kind==='open')pl.openings=pl.openings.filter(o=>o.id!==h.id);else if(h.kind==='slab')pl.slabs=pl.slabs.filter(b=>b.id!==h.id);else pl.strokes=pl.strokes.filter(s=>s.id!==h.id);fixSel()}
@@ -558,7 +599,7 @@ function render3d(){const cv=$('#cv3');if(!cv||cv.hidden)return;const W=cv.clien
 function reset3d(){const b=bounds(job.plan)||{x0:0,y0:0,x1:4000,y1:4000},rs=rooms(job.plan);V3.tx=(b.x0+b.x1)/2;V3.ty=-(b.y0+b.y1)/2;V3.tz=(job.ceiling||2700)/3;V3.dist=Math.max(b.x1-b.x0,b.y1-b.y0,3000)*1.4+5000;V3.yaw=-2.2;V3.pitch=.62;
  const c=rs.length?rs[0].c:{x:(b.x0+b.x1)/2,y:(b.y0+b.y1)/2};V3.wx=c.x;V3.wy=-c.y;V3.wyaw=0;V3.wpitch=0}
 function walkLoop(){cancelAnimationFrame(V3.raf);let last=performance.now();const step=now=>{if(!V3.move||!V3.on){V3.raf=0;return}const dt=Math.min(.05,(now-last)/1000);last=now;const sp=1400*V3.move*dt;V3.wx+=Math.cos(V3.wyaw)*sp;V3.wy+=Math.sin(V3.wyaw)*sp;render3d();V3.raf=requestAnimationFrame(step)};V3.raf=requestAnimationFrame(step)}
-function toggle3d(){V3.on=!V3.on;V3.mode='orbit';V3.move=0;closeLabelEdit();P.sel=null;$('#svg').hidden=V3.on;$('#cv3').hidden=!V3.on;$('#walk').hidden=true;if(V3.on)reset3d();renderTools();renderPanel();draw()}
+function toggle3d(){V3.on=!V3.on;V3.mode='orbit';V3.move=0;closeLabelEdit();P.sel=null;P.sheet='';$('#svg').hidden=V3.on;$('#cv3').hidden=!V3.on;$('#walk').hidden=true;if(V3.on)reset3d();renderTools();renderPanel();draw()}
 function setWalk(on){V3.mode=on?'walk':'orbit';V3.move=0;$('#walk').hidden=!on;renderTools();draw()}
 function bind3d(){const cv=$('#cv3'),sp=()=>{const ps=[...V3.ptrs.values()];return ps.length>1?Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y):0};
  const init=()=>{V3.g={sp:sp(),dist:V3.dist,ps:new Map([...V3.ptrs].map(([k,v])=>[k,{...v}]))}};
@@ -576,7 +617,15 @@ function bind3d(){const cv=$('#cv3'),sp=()=>{const ps=[...V3.ptrs.values()];retu
 async function save3d(){const cv=$('#cv3');try{const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));await savePhoto(blob,V3.mode==='walk'?'Walkthrough view':'3D view','Plan');toast('3D picture saved to this job’s photos')}catch(_){toast('Could not save the 3D picture')}}
 
 /* ---------- side panel ---------- */
-function renderPanel(){const sd=$('#side');if(!sd||!job)return;const pl=job.plan,s=P.sel;
+/* phone: a bar under the plan opens and closes the side panel */
+function sheet(){const b=$('#sheetbar'),sd=$('#side');if(!b)return;if(P.sheet==='sel'&&!P.sel)P.sheet='';if(!P.sheet&&P.back){const k=P.back,v=P.view;P.back=null;if(v.x===k.x&&v.y===k.y&&v.s===k.s)v.y=k.was}/* panel shut: put the plan back where it was */const h=sd.querySelector('h3');sd.classList.toggle('open',!!P.sheet);const at=P.sheet+(P.sel?P.sel.id:'');if(PHONE&&at!==P.sheetAt)sd.scrollTop=0;P.sheetAt=at;b.setAttribute('aria-expanded',!!P.sheet);b.innerHTML=`${h?esc(h.textContent):'Measurements'}<span>${P.sheet?'Close':P.sel?'Tap to change':'Tap to open'}</span>`}
+/* keep the tapped item in sight when the panel opens over the lower part of the plan */
+function showSel(){const s=P.sel,st=$('#stage');if(!PHONE||!s||!st||V3.on)return;const pl=job.plan;let c;
+ if(s.kind==='slab'){const b=pl.slabs.find(x=>x.id===s.id);c=b&&{x:b.x+b.w/2,y:b.y+b.l/2}}
+ else{const o=s.kind==='open'&&pl.openings.find(x=>x.id===s.id),w=wallById(o?o.wallId:s.id);if(w){const g=o&&openGeom(o,w);c=g?{x:(g.a.x+g.b.x)/2,y:(g.a.y+g.b.y)/2}:{x:(w.x1+w.x2)/2,y:(w.y1+w.y2)/2}}}
+ if(!c)return;const v=P.view,H=st.clientHeight,y=(c.y-v.y)*v.s;if(y>H-40||y<30){const was=P.back?P.back.was:v.y;v.y=c.y-H/2/v.s;P.back={was,x:v.x,y:v.y,s:v.s};draw()}}
+function renderPanel(){panelBody();sheet()}
+function panelBody(){const sd=$('#side');if(!sd||!job)return;const pl=job.plan,s=P.sel;
  const ends=`<div class="stackb"><button class="btn" data-pa="flipwall">Swap ends</button><button class="btn danger" data-pa="del">Delete</button><button class="btn" data-pa="desel">Done</button></div>`;
  if(s&&s.kind==='wall'){const w=wallById(s.id),k=kindOf(w),l=L(w);
   if(k==='fence'||k==='retain'){const sp=w.sp||2400;let info;
@@ -664,7 +713,7 @@ document.addEventListener('keydown',e=>{if(!job||tab!=='plan'||/INPUT|SELECT|TEX
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}
  else if((e.key==='Delete'||e.key==='Backspace')&&P.sel){e.preventDefault();sideClick({target:{closest:()=>({dataset:{pa:'del'}})}})}
  else if(e.key==='Escape'&&P.sel){P.sel=null;renderPanel();draw()}});
-addEventListener('resize',()=>draw());
+let lastW=innerWidth;addEventListener('resize',()=>{const turned=PHONE&&innerWidth!==lastW;lastW=innerWidth;if(turned&&job&&tab==='plan'&&!V3.on){closeLabelEdit();fit()}draw()});
 
 /* ---------- plan picture ---------- */
 function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
@@ -856,10 +905,11 @@ function ratesModal(){const{rows,grp}=priceRows();
 /* ---------- backup and restore ---------- */
 const b64=b=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=j;f.readAsDataURL(b)});
 function fromB64(d){const i=d.indexOf(','),mime=(d.slice(0,i).match(/^data:([\w/+.-]+)/)||[])[1]||'image/jpeg',bin=atob(d.slice(i+1)),a=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)a[k]=bin.charCodeAt(k);return new Blob([a],{type:mime})}
-async function backupModal(){let est='',pers=false;try{const e=await navigator.storage.estimate();est=`Jobs and photos are using ${(e.usage/1048576).toFixed(1)} MB on this iPad.`}catch(_){}try{pers=await navigator.storage.persisted()}catch(_){}
- modal(`<h3>Backup</h3><p>${est} ${pers?'Storage is marked as permanent, so the iPad won’t clear it to save space.':''}</p><p class="note">A backup file holds every job, plan and photo. Save it to iCloud Drive or OneDrive, so nothing is lost if the iPad is replaced.</p>
+async function backupModal(){let est='',pers=false;try{const e=await navigator.storage.estimate();est=`Jobs and photos are using ${(e.usage/1048576).toFixed(1)} MB on this ${DEV}.`}catch(_){}try{pers=await navigator.storage.persisted()}catch(_){}
+ modal(`<h3>Backup</h3><p>${est} ${pers?'Storage is marked as permanent, so the ${DEV} won’t clear it to save space.':''}</p><p class="note">A backup file holds every job, plan and photo. Save it to iCloud Drive or OneDrive, so nothing is lost if the ${DEV} is replaced.</p>
  <div class="stackb"><button class="btn pri" id="mkb">Make a backup file</button><label class="btn filebtn">Restore from a backup file<input type="file" id="rsb" accept=".json,application/json"></label></div>
- <h3 style="margin-top:24px;font-size:22px">Install on your iPad</h3><p class="note">Open this app in Safari, tap the Share button, then Add to Home Screen. It then opens full screen from its own icon and works with no internet.</p><div class="acts"><button class="btn" data-close>Close</button></div>`,M=>{
+ <h3 style="margin-top:24px;font-size:22px">Move quotes to your ${DEV2}</h3><p class="note">Quotes stay on the device you made them on. To copy them across, tap Make a backup file and save it to iCloud Drive. On your ${DEV2}, open Site Quotes, tap Backup, then Restore from a backup file. Quotes already there stay. The prices in Rates are replaced by the ones in the backup.</p>
+ <h3 style="margin-top:24px;font-size:22px">Install on your ${DEV}</h3><p class="note">Open this app in Safari, tap the Share button, then Add to Home Screen. It then opens full screen from its own icon and works with no internet.</p><div class="acts"><button class="btn" data-close>Close</button></div>`,M=>{
   M.querySelector('#mkb').onclick=makeBackup;M.querySelector('#rsb').onchange=e=>{const f=e.target.files[0];if(f)restore(f)}})}
 async function makeBackup(){toast('Preparing backup…');try{const js=await dbAll('jobs'),ps=await dbAll('photos'),out={app:'site-quotes',version:1,made:new Date().toISOString(),rates:RATES,jobs:js,photos:[]};
  for(const p of ps)out.photos.push({...p,blob:await b64(p.blob),thumb:p.thumb?await b64(p.thumb):null});
@@ -867,11 +917,17 @@ async function makeBackup(){toast('Preparing backup…');try{const js=await dbAl
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Site Quotes backup'});return toast('Backup shared')}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);toast('Backup file saved to Downloads')}
  catch(_){toast('Backup could not be made here')}}
+function newerBox(n){return new Promise(res=>{let v='';closeModal.cb=()=>res(v);const one=n===1;
+ modal(`<h3>${n} quote${one?' is':'s are'} newer on this ${DEV}</h3><p class="note">You changed ${one?'it':'them'} here after the backup file was made. Everything else in the backup comes in either way.</p><div class="stackb"><button class="btn pri" id="nkeep">Keep the newer ${one?'one':'ones'}</button><button class="btn" id="nrep">Replace with the backup</button><button class="btn" data-close>Cancel</button></div>`,M=>{
+  M.querySelector('#nkeep').onclick=()=>{v='keep';closeModal()};M.querySelector('#nrep').onclick=()=>{v='rep';closeModal()}})})}
 async function restore(file){try{const d=JSON.parse(await file.text());if(!d||d.app!=='site-quotes'||!Array.isArray(d.jobs))throw 0;let n=0;
- for(const j of d.jobs){if(!j||typeof j.id!=='string')continue;await dbPut('jobs',cleanJob(j));n++}
- for(const p of(Array.isArray(d.photos)?d.photos:[])){if(!p||typeof p.id!=='string'||typeof p.blob!=='string')continue;
+ /* a quote changed on this device since the backup was made: ask before replacing it */
+ const mine=new Map((await dbAll('jobs')).map(j=>[j.id,j])),newer=new Set(d.jobs.filter(j=>j&&mine.has(j.id)&&N(mine.get(j.id).updated)>N(j.updated)).map(j=>j.id)),keep=new Set(),have=new Set();
+ if(newer.size){const a=await newerBox(newer.size);if(!a)return;if(a==='keep'){newer.forEach(id=>keep.add(id));for(const id of keep)for(const p of await dbJobPhotos(id))have.add(p.id)}}
+ for(const j of d.jobs){if(!j||typeof j.id!=='string'||keep.has(j.id))continue;await dbPut('jobs',cleanJob(j));n++}
+ for(const p of(Array.isArray(d.photos)?d.photos:[])){if(!p||typeof p.id!=='string'||typeof p.blob!=='string'||have.has(p.id))continue;
   await dbPut('photos',{id:p.id,jobId:String(p.jobId),blob:fromB64(p.blob),thumb:typeof p.thumb==='string'?fromB64(p.thumb):null,caption:typeof p.caption==='string'?p.caption:'',room:typeof p.room==='string'?p.room:'',taken:N(p.taken)||Date.now()})}
- if(d.rates){RATES=cleanRates(d.rates);await dbPut('settings',{id:'rates',v:RATES})}jobs=(await dbAll('jobs')).map(cleanJob);closeModal();await renderHome();toast(`Restored ${n} job${n===1?'':'s'}`)}catch(_){toast('That file isn’t a Site Quotes backup')}}
+ if(d.rates){RATES=cleanRates(d.rates);await dbPut('settings',{id:'rates',v:RATES})}jobs=(await dbAll('jobs')).map(cleanJob);closeModal();await renderHome();toast(`Restored ${n} job${n===1?'':'s'}${keep.size?`, kept ${keep.size} newer`:''}`)}catch(_){toast('That file isn’t a Site Quotes backup')}}
 
 /* ---------- start ---------- */
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
